@@ -8,7 +8,7 @@ const chat = new Chat({});
 const handleSubmit = () => {
   chat.sendMessage({ text: input.value });
   input.value = "";
-  focused.value = true;
+  focused.value = false;
 };
 
 // --- Selection & display logic ---
@@ -47,6 +47,17 @@ const assistantForSelected = computed(() => {
 const displayedAssistant = computed(
   () => assistantForSelected.value || latestAssistantMessage.value
 );
+
+// --- Focus textarea on any non-modifier, non-Enter key press (VueUse onKeyStroke) ---
+onKeyStroke(
+  // Key filter: allow all keys except modifiers and Enter
+  (e: KeyboardEvent) =>
+    !(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key === "Enter"),
+  () => {
+    focused.value = true;
+  },
+  { dedupe: true }
+);
 </script>
 
 <template>
@@ -57,15 +68,6 @@ const displayedAssistant = computed(
         'animate-pulse': ['submitted', 'streaming'].includes(chat.status),
       }"
     >
-      <form @submit.prevent="handleSubmit" class="flex flex-col gap-16">
-        <textarea
-          ref="inputEl"
-          v-model="input"
-          class="aspect-square text-4xl font-bold outline-none bg-transparent [field-sizing:content] text-balance"
-          @blur="focused = true"
-          @keydown.enter.exact.prevent="handleSubmit"
-        ></textarea>
-      </form>
       <div class="flex flex-col gap-16">
         <div
           v-for="u in userMessagesReversed"
@@ -90,4 +92,16 @@ const displayedAssistant = computed(
       </div>
     </div>
   </div>
+  <div
+    :class="focused ? 'opacity-100' : 'opacity-0'"
+    class="fixed inset-0 bg-white/50 rounded-xl pointer-events-none backdrop-blur-xl transition-opacity duration-300"
+  ></div>
+  <textarea
+    ref="inputEl"
+    v-model="input"
+    class="fixed inset-0 p-16 aspect-square text-8xl tracking-tight font-bold outline-none bg-transparent"
+    :class="focused ? 'pointer-events-auto' : 'pointer-events-none'"
+    @blur="focused = true"
+    @keydown.enter.exact.prevent="handleSubmit"
+  ></textarea>
 </template>

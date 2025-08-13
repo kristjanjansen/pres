@@ -15,7 +15,7 @@ export default defineLazyEventHandler(async () => {
       model: openai("gpt-5-nano"),
       messages: convertToModelMessages(messages),
       providerOptions: {
-        openai: { reasoningEffort: "high" }, // minimal low medium high
+        openai: { reasoningEffort: "medium" }, // minimal low medium high
       },
       system:
         "Answer in most minimal format, suitable for a presentation. Output fours sentences, similar length, each separated by newlines",
