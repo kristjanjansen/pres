@@ -21,8 +21,7 @@ const handleSubmit = () => {
           v-model="input"
           class="w-full h-full flex-1 resize-none text-4xl font-bold outline-none bg-transparent"
           @blur="focused = true"
-          @keydown.meta.enter.prevent="handleSubmit"
-          @keydown.ctrl.enter.prevent="handleSubmit"
+          @keydown.enter.exact.prevent="handleSubmit"
         ></textarea>
       </form>
     </div>
