@@ -14,8 +14,11 @@ export default defineLazyEventHandler(async () => {
     const result = streamText({
       model: openai("gpt-5-nano"),
       messages: convertToModelMessages(messages),
+      providerOptions: {
+        openai: { reasoningEffort: "low" }, // minimal low medium high
+      },
       system:
-        "Answer in most minimal format, suitable for a presentation. Output only plain text, no markdown. When i ask about concepts, 500x500 square svg with labeled illustrations with 18px bold #374151 font with nice whitepace. Prevent clipping on svg elements",
+        "Answer in most minimal format, suitable for a presentation. Output fours sentences, similar length, each separated by newlines",
     });
 
     return result.toUIMessageStreamResponse();

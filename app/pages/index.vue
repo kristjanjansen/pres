@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { Chat } from "@ai-sdk/vue";
-const input = ref("");
+const input = ref("future of schools with AI");
 const inputEl = ref<HTMLTextAreaElement | null>(null);
 const { focused } = useFocus(inputEl, { initialValue: true });
 const chat = new Chat({});
 
 const handleSubmit = () => {
   chat.sendMessage({ text: input.value });
-  // keep focus on the textarea after submitting
   focused.value = true;
 };
 </script>
 
 <template>
   <div class="grid grid-cols-[1fr_4fr] min-h-screen">
-    <div class="p-8 h-screen flex flex-col">
+    <div
+      class="p-8 h-screen flex flex-col"
+      :class="{
+        'animate-pulse': ['submitted', 'streaming'].includes(chat.status),
+      }"
+    >
       <form @submit.prevent="handleSubmit" class="flex-1 min-h-0 flex flex-col">
         <textarea
           ref="inputEl"
@@ -28,12 +32,14 @@ const handleSubmit = () => {
     <div class="p-8 h-screen overflow-auto">
       <div v-for="m in chat.messages.filter((m) => m.role !== 'user')">
         <div v-for="part in m.parts">
-          <pre>{{ part.type }}</pre>
-          <div
-            v-if="part.type === 'text'"
-            class="prose text-4xl font-bold whitespace-pre-wrap"
-            v-html="part.text"
-          ></div>
+          <div class="grid grid-cols-2 gap-24">
+            <div
+              v-if="part.type === 'text'"
+              v-for="text in part.text.split('\n')"
+              v-html="text"
+              class="text-4xl font-bold"
+            ></div>
+          </div>
         </div>
       </div>
     </div>
