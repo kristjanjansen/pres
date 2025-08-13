@@ -7,6 +7,7 @@ const chat = new Chat({});
 
 const handleSubmit = () => {
   chat.sendMessage({ text: input.value });
+  input.value = "";
   focused.value = true;
 };
 
@@ -17,6 +18,9 @@ const userMessages = computed(() =>
     .map((m: any, i: number) => ({ m, i }))
     .filter((x: any) => x.m.role === "user")
 );
+
+// Newest first for display
+const userMessagesReversed = computed(() => [...userMessages.value].reverse());
 
 // Index in chat.messages of the selected user message
 const selectedUserMessageIndex = ref<number | null>(null);
@@ -48,35 +52,28 @@ const displayedAssistant = computed(
 <template>
   <div class="grid grid-cols-[1fr_4fr] min-h-screen">
     <div
-      class="p-16 h-screen flex flex-col"
+      class="p-16 h-screen"
       :class="{
         'animate-pulse': ['submitted', 'streaming'].includes(chat.status),
       }"
     >
-      <form @submit.prevent="handleSubmit" class="flex-1 min-h-0 flex flex-col">
+      <form @submit.prevent="handleSubmit" class="flex flex-col gap-16">
         <textarea
           ref="inputEl"
           v-model="input"
-          class="w-full h-full flex-1 resize-none text-4xl font-bold outline-none bg-transparent"
+          class="aspect-square text-4xl font-bold outline-none bg-transparent [field-sizing:content] text-balance"
           @blur="focused = true"
           @keydown.enter.exact.prevent="handleSubmit"
         ></textarea>
       </form>
-      <!-- User messages list -->
-      <div class="mt-4 space-y-2 overflow-auto">
-        <button
-          v-for="u in userMessages"
-          :key="u.i"
-          type="button"
-          class="block text-left w-full truncate px-2 py-1 rounded hover:bg-gray-100"
-          :class="{
-            'bg-gray-100 ring-1 ring-gray-300':
-              selectedUserMessageIndex === u.i,
-          }"
+      <div class="flex flex-col gap-16">
+        <div
+          v-for="u in userMessagesReversed"
+          class="text-4xl font-bold cursor-pointer opacity-20"
           @click="selectedUserMessageIndex = u.i"
         >
-          {{ getMessageText(u.m) || "[no text]" }}
-        </button>
+          {{ getMessageText(u.m) }}
+        </div>
       </div>
     </div>
     <div class="p-16 h-screen overflow-auto">
