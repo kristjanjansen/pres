@@ -62,27 +62,28 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="min-h-screen">
-    <div class="p-24 h-screen overflow-auto">
-      <div v-if="contents.length" class="flex flex-col gap-16">
-        <div v-for="content in contents">
-          <div class="text-6xl font-[900] leading-tight">
-            {{ content.title }}
-          </div>
-          <div class="grid grid-cols-2 gap-20">
-            <div
-              v-for="text in splitContent(content.body)"
-              v-html="text"
-              class="text-4xl font-[900] text-balance leading-[1.4]"
-            ></div>
-          </div>
+  <div class="flex flex-col h-screen">
+    <div class="overflow-y-auto snap-y snap-mandatory flex-1">
+      <div
+        v-for="content in contents"
+        class="h-full snap-start snap-always shrink-0 p-24 border-4 border-red-500"
+      >
+        <div class="text-6xl font-[900]">
+          {{ content.title }}
+        </div>
+        <div class="grid grid-cols-2 gap-20">
+          <div
+            v-for="text in splitContent(content.body)"
+            v-html="text"
+            class="text-4xl font-[900] text-balance leading-[1.4]"
+          ></div>
         </div>
       </div>
     </div>
+    <textarea
+      v-model="input"
+      class="text-4xl font-bold outline-none bg-black text-white py-8 px-24"
+      @keydown.enter.exact.prevent="handleSubmit"
+    ></textarea>
   </div>
-  <textarea
-    v-model="input"
-    class="fixed right-0 bottom-0 left-0 text-5xl font-bold outline-none bg-black text-white p-12"
-    @keydown.enter.exact.prevent="handleSubmit"
-  ></textarea>
 </template>
