@@ -13,7 +13,7 @@ if (initialParsed.length) contents.value = initialParsed;
 
 const handleSubmit = () => {
   const title = input.value;
-  contents.value.push({ title, rows: [], status: "submitted" });
+  contents.value.push({ title, items: [], status: "submitted" });
   chat.sendMessage({ text: title });
   input.value = "";
 
@@ -51,7 +51,8 @@ watch(
       .toString();
     if (body) {
       const parsed = parseMd(body as string);
-      last.rows = parsed[0]?.rows ?? [];
+      last.items = parsed[0]?.items ?? [];
+      last.image = parsed[0]?.image;
       last.status = "ready";
     }
   },
@@ -66,22 +67,39 @@ watch(
         v-for="(content, i) in contents"
         :key="i"
         ref="itemRefs"
-        class="section h-full snap-start snap-always shrink-0 p-16 flex flex-col gap-8"
+        :class="[
+          'section h-full snap-start snap-always shrink-0 flex flex-col gap-8',
+          content.image ? 'p-0' : 'p-16'
+        ]"
       >
-        <div
-          class="text-6xl font-bold"
-          :class="{ 'animate-pulse': content.status !== 'ready' }"
-        >
-          {{ content.title }}
-        </div>
-        <div class="grid grid-cols-3 gap-16">
+        <template v-if="content.image">
+          <div class="relative w-full h-full overflow-hidden">
+            <img
+              :src="content.image"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+        </template>
+        <template v-else>
           <div
-            v-for="(text, j) in content.rows.slice(0, 3)"
-            :key="j"
-            class="text-4xl font-medium text-balance leading-[1.4] [&_mark]:bg-yellow-300 [&_mark]:rounded [&_mark]:px-1"
-            v-html="text"
-          ></div>
-        </div>
+            class="text-6xl font-bold"
+            :class="{ 'animate-pulse': content.status !== 'ready' }"
+          >
+            {{ content.title }}
+          </div>
+          <div class="grid grid-cols-3 gap-16">
+            <div
+              v-for="(item, j) in content.items"
+              :key="j"
+              :class="[
+                'text-4xl font-medium text-balance leading-[1.4]',
+                item.class,
+              ]"
+              v-html="item.content"
+            ></div>
+          </div>
+        </template>
       </div>
     </div>
     <textarea
