@@ -7,5 +7,11 @@ export default defineNuxtConfig({
     openaiApiKey: "",
   },
 
-  modules: ["@nuxtjs/tailwindcss", "@vueuse/nuxt"],
+  modules: ["@nuxtjs/tailwindcss", "@vueuse/nuxt", "@nuxt/fonts"],
+
+  fonts: {
+    defaults: {
+      weights: [400, 700, 900],
+    },
+  },
 });
