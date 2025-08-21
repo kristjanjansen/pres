@@ -44,12 +44,24 @@ export function parseMd(md: string): Content[] {
       // If the entire chunk is a markdown image or raw image path, return image content
       const imgMd = chunk.match(/^!\[[^\]]*\]\(([^)]+)\)\s*$/);
       const isSingleLine = !/\r?\n/.test(chunk);
-      const isImagePath = isSingleLine && /(\.(png|jpe?g|gif|webp|svg|bmp|tiff|heic|heif))$/i.test(chunk);
+      const isImagePath =
+        isSingleLine &&
+        /(\.(png|jpe?g|gif|webp|svg|bmp|tiff|heic|heif))$/i.test(chunk);
       if (imgMd?.[1]) {
-        return { title: "", items: [], status: "ready", image: imgMd[1] } as Content;
+        return {
+          title: "",
+          items: [],
+          status: "ready",
+          image: imgMd[1],
+        } as Content;
       }
       if (isImagePath) {
-        return { title: "", items: [], status: "ready", image: chunk } as Content;
+        return {
+          title: "",
+          items: [],
+          status: "ready",
+          image: chunk,
+        } as Content;
       }
 
       const lines = chunk.split(/\r?\n/);
@@ -75,4 +87,31 @@ export function parseMd(md: string): Content[] {
       return { title, items, status: "ready" } as Content;
     })
     .filter((s) => !!(s.image || s.title || (s.items && s.items.length > 0)));
+}
+
+export function getCols(n: number): number {
+  // Normalize negative values
+  if (n <= 0) return 1;
+
+  const preset = [1, 1, 2, 3, 2, 3, 3, 3, 4, 3, 5] as const;
+  if (n <= 10) return preset[n] ?? 1;
+
+  const candidates = [3, 4, 5, 6, 7, 8];
+
+  const pick = candidates.reduce(
+    (best, cols) => {
+      const rows = Math.ceil(n / cols);
+      const rowPenalty = rows > 4 ? (rows - 4) * 2 : rows === 1 ? 1 : 0;
+      const balance = Math.abs(cols - rows);
+      const inPreferredRowBand = rows >= 2 && rows <= 3 ? 0 : 1;
+      const score = balance * 3 + rowPenalty + inPreferredRowBand;
+
+      return score < best.score || (score === best.score && cols > best.cols)
+        ? { cols, score }
+        : best;
+    },
+    { cols: candidates[0]!, score: Number.POSITIVE_INFINITY }
+  );
+
+  return pick.cols;
 }

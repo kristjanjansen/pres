@@ -69,7 +69,7 @@ watch(
         ref="itemRefs"
         :class="[
           'section h-full snap-start snap-always shrink-0 flex flex-col gap-8',
-          content.image ? 'p-0' : 'p-16'
+          content.image ? 'p-0' : 'p-16',
         ]"
       >
         <template v-if="content.image">
@@ -88,12 +88,19 @@ watch(
           >
             {{ content.title }}
           </div>
-          <div class="grid grid-cols-3 gap-16">
+          <div
+            class="grid gap-16"
+            :style="{
+              gridTemplateColumns: `repeat(${getCols(
+                content.items.length
+              )}, minmax(0, 1fr))`,
+            }"
+          >
             <div
               v-for="(item, j) in content.items"
               :key="j"
               :class="[
-                'text-4xl font-medium text-balance leading-[1.4]',
+                'border-4 border-red-400 text-4xl font-medium text-balance leading-[1.4]',
                 item.class,
               ]"
               v-html="item.content"
