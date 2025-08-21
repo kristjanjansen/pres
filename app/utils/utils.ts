@@ -18,7 +18,7 @@ const markClasses: string[] = [
   "[&_mark]:bg-sky-300",
   "[&_mark]:bg-fuchsia-300",
   "[&_mark]:bg-rose-300",
-].map((c) => `${c} [&_mark]:rounded [&_mark]:px-[0.5ch] [&_mark]:tabular-nums`);
+].map((c) => `${c} [&_mark]:rounded [&_mark]:px-[0.1ch] [&_mark]:tabular-nums`);
 
 export function any<T>(arr: T[]): T {
   const len = arr.length;

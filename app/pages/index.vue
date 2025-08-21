@@ -10,9 +10,17 @@ const contents = ref<Content[]>([]);
 const itemRefs = useTemplateRefsList<HTMLElement>();
 const textareaRef = ref<HTMLTextAreaElement | null>(null);
 useFocus(textareaRef, { initialValue: true });
+let ignoreNextAssistant = false;
 
 const initialParsed = processInput(initialMd as unknown as string);
 if (initialParsed.length) contents.value = initialParsed;
+
+// onMounted(() => {
+//   const prefix =
+//     "CONTEXT: Use the following markdown as presentation context. Do not answer. Wait for subsequent prompts.";
+//   chat.sendMessage({ text: `${prefix}\n\n${initialMd}` });
+//   ignoreNextAssistant = true;
+// });
 
 const handleSubmit = () => {
   const raw = input.value || "";
@@ -48,6 +56,10 @@ const lastAgentMessage = computed(() => {
 watch(
   lastAgentMessage,
   (m) => {
+    if (ignoreNextAssistant) {
+      ignoreNextAssistant = false;
+      return;
+    }
     const last = contents.value[contents.value.length - 1];
     if (!last || !m) return;
     const body = (m.parts || [])
@@ -105,7 +117,7 @@ watch(
         :key="i"
         ref="itemRefs"
         :class="[
-          'section h-full snap-start snap-always shrink-0 flex flex-col gap-8',
+          'section h-full snap-start snap-always shrink-0 flex flex-col gap-16',
           content.image ? 'p-0' : 'p-16',
           !content.image &&
           content.items.length === 0 &&
@@ -119,7 +131,7 @@ watch(
             <img
               :src="content.image"
               alt=""
-              class="absolute inset-0 w-full h-full object-cover"
+              class="absolute inset-0 w-full h-full object-cover border-2 border-black"
             />
           </div>
         </template>
@@ -129,7 +141,7 @@ watch(
             :class="[
               content.items?.length === 0 && content.status === 'ready'
                 ? 'text-9xl'
-                : 'text-6xl',
+                : 'text-7xl',
               { 'animate-pulse': content.status !== 'ready' },
             ]"
             v-html="content.title"
@@ -158,10 +170,15 @@ watch(
     <textarea
       ref="textareaRef"
       v-model="input"
-      class="text-5xl font-bold outline-none bg-black text-white py-8 px-16 w-full max-h-screen overflow-auto"
+      class="[field-sizing:content] text-5xl font-bold outline-none bg-black text-white py-10 px-16 w-full max-h-screen overflow-auto transition-all"
       rows="1"
-      style="field-sizing: content"
       @keydown.enter.exact.prevent="handleSubmit"
     ></textarea>
   </div>
 </template>
+
+<style>
+strike {
+  @apply opacity-25;
+}
+</style>
