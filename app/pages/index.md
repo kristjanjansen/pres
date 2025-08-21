@@ -1,6 +1,25 @@
-# Hello
+# Mida õppida?
 
-1
+Rakendusarhitektuur
+Hoonete ehitus
+Teedeehitus
+Rakendusgeodeesia
+Kinnisvara korrashoid
+Transport ja logistika
+Transpordikorraldus
+Ostukorraldus
+Raudteetransport
+Keskkonnatehnoloogia
+Tootmise juhtimine
+Tekstiilitehnoloogia
+Autotehnika
+Elektritehnika
+Masinaehitus
+Robotitehnika
+
+---
+
+# Hello
 
 ---
 

@@ -1,5 +1,5 @@
 export type ContentStatus = "submitted" | "streaming" | "ready" | "error";
-export type ContentItem = { content: string; class: string };
+export type ContentItem = { content: string; class?: string };
 export type Content = {
   title: string;
   items: ContentItem[];
@@ -7,7 +7,7 @@ export type Content = {
   image?: string;
 };
 
-const contentItemClasses: string[] = [
+const markClasses: string[] = [
   "[&_mark]:bg-yellow-300",
   "[&_mark]:bg-pink-300",
   "[&_mark]:bg-green-300",
@@ -80,13 +80,16 @@ export function parseMd(md: string): Content[] {
         .split(/\r?\n/)
         .map((s) => s.trim())
         .filter((s) => s.length > 0)
-        .map(
-          (content) =>
-            ({ content, class: any(contentItemClasses) } as ContentItem)
-        );
+        .map((content) => ({ content } as ContentItem));
       return { title, items, status: "ready" } as Content;
     })
     .filter((s) => !!(s.image || s.title || (s.items && s.items.length > 0)));
+}
+
+export function getMark(index: number): string {
+  const len = markClasses.length || 1;
+  const i = Math.abs(index) % len;
+  return markClasses[i] || "";
 }
 
 export function getCols(n: number): number {

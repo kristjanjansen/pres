@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { Chat } from "@ai-sdk/vue";
-const input = ref("future of schools with AI");
+
+const input = ref("");
 const chat = new Chat({});
 
 import initialMd from "./index.md?raw";
 
 const contents = ref<Content[]>([]);
 const itemRefs = useTemplateRefsList<HTMLElement>();
+const textareaRef = ref<HTMLTextAreaElement | null>(null);
+useFocus(textareaRef, { initialValue: true });
 
 const initialParsed = parseMd(initialMd as unknown as string);
 if (initialParsed.length) contents.value = initialParsed;
 
 const handleSubmit = () => {
-  const title = input.value;
+  const raw = input.value || "";
+  const title = (raw.split(/\r?\n/)[0] || "").trim();
   contents.value.push({ title, items: [], status: "submitted" });
-  chat.sendMessage({ text: title });
+  chat.sendMessage({ text: raw });
   input.value = "";
 
   nextTick(() => {
@@ -70,6 +74,11 @@ watch(
         :class="[
           'section h-full snap-start snap-always shrink-0 flex flex-col gap-8',
           content.image ? 'p-0' : 'p-16',
+          !content.image &&
+          content.items.length === 0 &&
+          content.status === 'ready'
+            ? 'bg-black text-white'
+            : '',
         ]"
       >
         <template v-if="content.image">
@@ -83,8 +92,13 @@ watch(
         </template>
         <template v-else>
           <div
-            class="text-6xl font-bold"
-            :class="{ 'animate-pulse': content.status !== 'ready' }"
+            class="font-bold"
+            :class="[
+              content.items?.length === 0 && content.status === 'ready'
+                ? 'text-9xl'
+                : 'text-6xl',
+              { 'animate-pulse': content.status !== 'ready' },
+            ]"
           >
             {{ content.title }}
           </div>
@@ -100,8 +114,8 @@ watch(
               v-for="(item, j) in content.items"
               :key="j"
               :class="[
-                'border-4 border-red-400 text-4xl font-medium text-balance leading-[1.4]',
-                item.class,
+                'text-4xl font-semibold text-balance leading-[1.4]',
+                getMark(j),
               ]"
               v-html="item.content"
             ></div>
@@ -110,6 +124,7 @@ watch(
       </div>
     </div>
     <textarea
+      ref="textareaRef"
       v-model="input"
       class="text-4xl font-bold outline-none bg-black text-white py-8 px-16"
       @keydown.enter.exact.prevent="handleSubmit"
