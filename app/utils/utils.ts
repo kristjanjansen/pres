@@ -18,7 +18,7 @@ const markClasses: string[] = [
   "[&_mark]:bg-sky-300",
   "[&_mark]:bg-fuchsia-300",
   "[&_mark]:bg-rose-300",
-];
+].map((c) => `${c} [&_mark]:rounded [&_mark]:px-[0.5ch] [&_mark]:tabular-nums`);
 
 export function any<T>(arr: T[]): T {
   const len = arr.length;
@@ -117,4 +117,15 @@ export function getCols(n: number): number {
   );
 
   return pick.cols;
+}
+
+/**
+ * Preprocess raw input by stripping leading empty lines before content starts,
+ * then parse into Content[] using parseMd.
+ */
+export function processInput(raw: string): Content[] {
+  if (!raw) return [];
+  // Remove any leading whitespace (spaces/tabs/newlines) until the first non-whitespace char
+  const cleaned = raw.replace(/^\s+/, "");
+  return parseMd(cleaned);
 }

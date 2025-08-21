@@ -1,21 +1,53 @@
 # Mida õppida?
 
-Rakendusarhitektuur
+Rakendus-arhitektuur
+Hoonete ehitus
+Transport ja logistika
+Raudtee-transport
+Keskkonna-tehnoloogia
+Tekstiili-tehnoloogia
+Elektritehnika
+Masinaehitus
+Robotitehnika
+
+---
+
+# Mida õppida?
+
+Rakendus-arhitektuur
 Hoonete ehitus
 Teedeehitus
-Rakendusgeodeesia
+Rakendus-geodeesia
 Kinnisvara korrashoid
 Transport ja logistika
-Transpordikorraldus
+Transpordi-korraldus
 Ostukorraldus
-Raudteetransport
-Keskkonnatehnoloogia
+Raudtee-transport
+Keskkonna-tehnoloogia
 Tootmise juhtimine
-Tekstiilitehnoloogia
+Tekstiili-tehnoloogia
 Autotehnika
 Elektritehnika
 Masinaehitus
 Robotitehnika
+
+---
+
+# Poja teekond inseneriks:<br>Reaalainete õpitee planeerimine tehisintellekti abil
+
+---
+
+<mark>1</mark> Defineeri probleem ja eesmärk; kirjuta lahti kontekst, piirid ja soovitav tulemus.
+<mark>2</mark> Koosta olukorra taust ja huvitatud osapooled; lisa eeldused ja piirangud.
+<mark>3</mark> Planeeri meetodid ja andmed; vali kvalitatiivsed ja kvantitatiivsed tööriistad.
+
+---
+
+# b
+
+<mark>4</mark> Kogu ja kontrolli andmed; dokumenteeri kvaliteedikriteerid ja vigadekäsitlemise plaan.
+<mark>5</mark> Tee analüüs, vali parim lahendus ning tee testimine.
+<mark>6</mark> Esita tulemused, järeldused ja riskid; planeeri järelhindamine ja parendus.
 
 ---
 
@@ -44,10 +76,6 @@ Robotitehnika
 ---
 
 /images/torn.jpeg
-
----
-
-# Poja teekond inseneriks
 
 ---
 

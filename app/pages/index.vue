@@ -11,14 +11,16 @@ const itemRefs = useTemplateRefsList<HTMLElement>();
 const textareaRef = ref<HTMLTextAreaElement | null>(null);
 useFocus(textareaRef, { initialValue: true });
 
-const initialParsed = parseMd(initialMd as unknown as string);
+const initialParsed = processInput(initialMd as unknown as string);
 if (initialParsed.length) contents.value = initialParsed;
 
 const handleSubmit = () => {
   const raw = input.value || "";
-  const title = (raw.split(/\r?\n/)[0] || "").trim();
+  // Strip leading spaces/tabs/newlines until first non-whitespace char
+  const cleaned = raw.replace(/^\s+/, "");
+  const title = (cleaned.split(/\r?\n/)[0] || "").trim();
   contents.value.push({ title, items: [], status: "submitted" });
-  chat.sendMessage({ text: raw });
+  chat.sendMessage({ text: cleaned });
   input.value = "";
 
   nextTick(() => {
@@ -54,10 +56,41 @@ watch(
       .join("\n")
       .toString();
     if (body) {
-      const parsed = parseMd(body as string);
-      last.items = parsed[0]?.items ?? [];
-      last.image = parsed[0]?.image;
+      const parsed = processInput(body as string);
+      const items = parsed[0]?.items ?? [];
+      const image = parsed[0]?.image;
+
+      // Fill the first section with up to 3 items
+      last.items = items.slice(0, 3);
+      last.image = image;
       last.status = "ready";
+
+      // Base title without trailing number suffix (e.g., "Title 2" -> "Title")
+      const baseTitle = (last.title || "").replace(/\s+\d+$/, "");
+
+      // Helper to create or update a section by exact title
+      const upsertSection = (title: string, sliceStart: number) => {
+        const idx = contents.value.findIndex((c) => c.title === title);
+        const slice = items.slice(sliceStart, sliceStart + 3);
+        if (!slice.length) return;
+        if (idx === -1) {
+          contents.value.push({ title, items: slice, status: "ready" });
+        } else {
+          const sec = contents.value[idx]!;
+          sec.items = slice;
+          sec.status = "ready";
+        }
+      };
+
+      // If more than 3 items, populate/create "<title> 2"
+      if (items.length > 3) {
+        upsertSection(`${baseTitle} 2`, 3);
+      }
+
+      // If more than 6 items, populate/create "<title> 3"
+      if (items.length > 6) {
+        upsertSection(`${baseTitle} 3`, 6);
+      }
     }
   },
   { immediate: true, deep: true }
@@ -92,16 +125,15 @@ watch(
         </template>
         <template v-else>
           <div
-            class="font-bold"
+            class="font-bold text-balance pr-[20vw]"
             :class="[
               content.items?.length === 0 && content.status === 'ready'
                 ? 'text-9xl'
                 : 'text-6xl',
               { 'animate-pulse': content.status !== 'ready' },
             ]"
-          >
-            {{ content.title }}
-          </div>
+            v-html="content.title"
+          />
           <div
             class="grid gap-16"
             :style="{
@@ -114,8 +146,8 @@ watch(
               v-for="(item, j) in content.items"
               :key="j"
               :class="[
-                'text-4xl font-semibold text-balance leading-[1.4]',
-                getMark(j),
+                'text-5xl font-semibold text-balance leading-[1.4]',
+                getMark(i * content.items.length + j),
               ]"
               v-html="item.content"
             ></div>
@@ -126,7 +158,9 @@ watch(
     <textarea
       ref="textareaRef"
       v-model="input"
-      class="text-4xl font-bold outline-none bg-black text-white py-8 px-16"
+      class="text-5xl font-bold outline-none bg-black text-white py-8 px-16 w-full max-h-screen overflow-auto"
+      rows="1"
+      style="field-sizing: content"
       @keydown.enter.exact.prevent="handleSubmit"
     ></textarea>
   </div>
